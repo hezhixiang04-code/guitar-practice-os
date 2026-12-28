@@ -243,8 +243,8 @@ function renderSongs(){
   const songs=data.songs||[];
   $('#songCount').textContent=songs.length+' 首';
   $('#songList').innerHTML=songs.length?songs.map((s,i)=>'<div class="lesson"><div class="row between"><b>'+esc(s.title)+'</b><button class="btn" data-delete-song="'+i+'">删除</button></div><div class="small">'+esc(s.artist||'未填写歌手')+' · '+esc(s.key||'调性未定')+' · '+(s.bpm?esc(s.bpm)+' BPM':'BPM未定')+'</div><div class="row between" style="margin-top:8px"><span class="tag">'+esc(s.status)+'</span><select class="select" data-song-status="'+i+'"><option '+(s.status==='待练习'?'selected':'')+'>待练习</option><option '+(s.status==='正在练习'?'selected':'')+'>正在练习</option><option '+(s.status==='基本掌握'?'selected':'')+'>基本掌握</option><option '+(s.status==='演出就绪'?'selected':'')+'>演出就绪</option></select></div>'+(s.note?'<p class="small">'+esc(s.note)+'</p>':'')+'</div>').join(''):'<p class="muted">还没有曲目，先添加一首歌。</p>';
-  $('[data-delete-song]').forEach(b=>b.onclick=()=>{data.songs.splice(Number(b.dataset.deleteSong),1);save();renderSongs()});
-  $('[data-song-status]').forEach(s=>s.onchange=()=>{data.songs[Number(s.dataset.songStatus)].status=s.value;save();renderSongs()});
+  $$('[data-delete-song]').forEach(b=>b.onclick=()=>{data.songs.splice(Number(b.dataset.deleteSong),1);save();renderSongs()});
+  $$('[data-song-status]').forEach(s=>s.onchange=()=>{data.songs[Number(s.dataset.songStatus)].status=s.value;save();renderSongs()});
 }
 $('#addSong').onclick=()=>{
   const title=$('#songTitle').value.trim();
