@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c"><title>Guitar Practice OS｜吉他练习督导系统</title>
+<style>
+:root{--bg:#0d1018;--panel:#171c28;--panel2:#1d2432;--line:#2a3445;--text:#edf2fb;--muted:#9ba8bb;--accent:#9b8cff;--green:#65d6a3;--orange:#ffbd69;--red:#ff7e86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#222342 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1250px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#a18cff,#5e78e8);display:grid;place-items:center;font-size:23px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:10px}.nav button.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#111321;font-weight:700}
+h2{font-size:23px;margin:0 0 6px}h3{font-size:16px;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 20px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(145deg,var(--panel),#141925);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.span3{grid-column:span 3}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}.metric{font-size:29px;font-weight:750;letter-spacing:-1px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.bar{height:8px;background:#2a3040;border-radius:20px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#8c7cff,#64d6ad);border-radius:20px}.task{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{accent-color:var(--green);width:18px;height:18px;margin-top:3px}.task.done .taskname{text-decoration:line-through;color:#8290a3}.taskname{font-weight:600}.taskmeta{font-size:12px;color:var(--muted)}.tag{display:inline-block;border:1px solid #39445a;border-radius:6px;padding:2px 7px;font-size:11px;color:#c3c9ff;margin:2px}.weeklist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.week{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;text-align:left;color:var(--text)}.week.active{border-color:var(--accent);background:#292642}.week b{display:block}.week small{color:var(--muted)}.timer{font-size:44px;font-variant-numeric:tabular-nums;font-weight:750;letter-spacing:1px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.between{justify-content:space-between}.btn{color:var(--text)}.btn:hover,.nav button:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:not-allowed}.select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px;border-radius:9px}.weekdetail{margin-top:14px}.lesson{padding:14px;border-radius:12px;background:var(--panel2);margin:9px 0;border:1px solid var(--line)}.lesson p{margin:6px 0;color:var(--muted)}pre{white-space:pre-wrap;overflow:auto;background:#0d111a;border:1px solid var(--line);padding:12px;border-radius:9px;color:#b9d8ff;font:13px/1.55 ui-monospace,monospace}.hidden{display:none!important}.notice{border-left:3px solid var(--orange);padding:10px 13px;background:#282318;color:#e9d5b0;border-radius:0 9px 9px 0;font-size:13px}.footer{text-align:center;color:#6e7b90;font-size:12px;padding:30px 0 12px}
+@media(max-width:850px){.span3,.span4,.span5,.span6,.span7,.span8{grid-column:span 6}.weeklist{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.app{padding:15px}.span3,.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.top{align-items:flex-start;flex-direction:column}.weeklist{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><div class="app">
+<header class="top"><div class="brand"><div class="logo">♫</div><div><h1>Guitar Practice OS</h1><p>职业吉他手成长 · 练习督导系统</p></div></div><div class="pill">个人训练工作台 · 数据保存在当前浏览器</div></header>
+<nav class="nav" id="nav">
+<button class="active" data-page="home">总览</button><button data-page="today">今日训练</button><button data-page="curriculum">12周课程</button><button data-page="library">训练方法库</button><button data-page="progress">成长档案</button>
+</nav>
+<section id="home" class="page">
+<h2>训练总览</h2><p class="sub">以每周约15小时为目标，兼顾技术、节奏、和声、听力、风格与实战。</p>
+<div class="grid">
+<div class="card span3"><div class="muted">本周练习时长</div><div class="metric" id="weekHours">0.0h</div><div class="bar"><i id="weekBar" style="width:0%"></i></div><div class="small">目标 15 小时</div></div>
+<div class="card span3"><div class="muted">本周完成任务</div><div class="metric" id="weekTasks">0/0</div><div class="small">按计划完成训练打卡</div></div>
+<div class="card span3"><div class="muted">连续练习天数</div><div class="metric" id="streak">0 天</div><div class="small">根据每日打卡记录</div></div>
+<div class="card span3"><div class="muted">课程进度</div><div class="metric" id="courseProgress">0%</div><div class="small">12周系统训练</div></div>
+<div class="card span7"><h3>今日训练任务</h3><div id="homeTasks"></div><button class="btn" onclick="showPage('today')">进入今日训练 →</button></div>
+<div class="card span5"><h3>能力训练配比</h3><div id="allocation"></div></div>
+<div class="card span12"><h3>本周训练原则</h3><div class="grid"><div class="span4"><span class="tag">技术 20%</span><p class="small">动作经济、同步、发音控制，速度建立以干净稳定为先。</p></div><div class="span4"><span class="tag">听力与扒谱 20%</span><p class="small">每天听辨、跟唱、找音，逐步建立听到即能弹出的能力。</p></div><div class="span4"><span class="tag">风格表达 20%</span><p class="small">学习不同风格的律动、音色、句法和动态，不只练音阶。</p></div></div></div>
+</div></section>
+<section id="today" class="page hidden"><h2>今日训练</h2><p class="sub">建议约120分钟。先热身，再进行核心训练；练习时记录真实用时。</p>
+<div class="grid"><div class="card span7"><div class="row between"><h3>今日任务清单</h3><span class="small" id="todayCount">0/0 完成</span></div><div id="todayTasks"></div></div>
+<div class="card span5"><h3>练习计时器</h3><div class="timer" id="clock">00:00:00</div><div class="row"><button class="btn primary" id="timerStart">开始</button><button class="btn" id="timerPause">暂停</button><button class="btn" id="timerReset">重置</button></div><p class="small">计时结束后点击「记录本次练习」，将时长计入本周。</p><button class="btn" id="saveTime">记录本次练习</button><p class="small" id="timerMsg"></p></div>
+<div class="card span12"><h3>今日训练完成标准</h3><div class="notice">不要为了完成任务而牺牲音质。达不到目标速度时，降低5–10 BPM，保证节拍稳定、音符清楚、身体放松。</div></div></div></section>
+<section id="curriculum" class="page hidden"><h2>12周系统课程</h2><p class="sub">参考综合现代吉他训练思路设计的原创课程路径；不复制任何教材的原文或谱例。</p><div class="weeklist" id="weekList"></div><div class="weekdetail" id="weekDetail"></div></section>
+<section id="library" class="page hidden"><h2>训练方法库</h2><p class="sub">练习前先看动作要求；每次只调整一个变量，例如速度、节奏型或音色。</p><div class="grid">
+<div class="card span6"><h3>交替拨弦与同步</h3><span class="tag">技术</span><span class="tag">BPM 60起</span><p>使用严格上下拨。每拍四个十六分音符，节拍器从60 BPM开始；连续三遍无杂音后增加2–4 BPM。</p><pre>e|----------------5-6-7-8-|
+B|------------5-6-7-8-----|
+G|--------5-6-7-8---------|
+D|----5-6-7-8-------------|
+A|-5-6-7-8----------------|
+E|------------------------|</pre><p class="small">验收：左右手落点同步；换弦不带出多余弦噪；手腕保持放松。</p></div>
+<div class="card span6"><h3>华语流行和弦伴奏</h3><span class="tag">节奏</span><span class="tag">4/4 · BPM 70</span><p>和弦循环 C – G – Am – Fmaj7。先每小节四次下拨，再改为八分音符扫弦。</p><pre>C      G      Am     Fmaj7
+e|0-----3-----0------0---|
+B|1-----0-----1------1---|
+G|0-----0-----2------2---|
+D|2-----0-----2------3---|
+A|3-----2-----0----------|
+E|------3----------------|</pre><p class="small">验收：连续8轮不停顿；每个和弦转换落在强拍；节奏不抢拍。</p></div>
+<div class="card span6"><h3>摇滚强力和弦与闷音</h3><span class="tag">Pop Rock</span><span class="tag">BPM 75</span><p>右手掌根轻触琴桥附近琴弦，控制闷音长度。先练八分音符稳定脉冲，再加入休止。</p><pre>e|-------------------------|
+B|-------------------------|
+G|-------------------------|
+D|---------5-----7---------|
+A|---------5-----7---------|
+E|-0-0-0-3---0-0-5---0-0-3-|</pre><p class="small">验收：闷音颗粒一致；开放音与闷音对比明确；重音准确。</p></div>
+<div class="card span6"><h3>小调五声音阶与乐句</h3><span class="tag">即兴</span><span class="tag">A minor</span><p>先上行、下行，再限制为每句3–5个音。练习呼吸感：弹两拍、留两拍。</p><pre>e|----------------5-8-|
+B|------------5-8-----|
+G|--------5-7---------|
+D|----5-7-------------|
+A|-5-7----------------|
+E|--------------------|</pre><p class="small">验收：旋律有起承停顿；句尾能落在和弦音；避免连续机械跑音阶。</p></div>
+<div class="card span6"><h3>推弦与揉弦</h3><span class="tag">表现力</span><p>先听目标音，再推弦到目标音高。半音推弦与全音推弦分开练；揉弦幅度从小到大，速度均匀。</p><p class="small">验收：推弦音准与目标音一致；揉弦不偏离中心音高；录音回听检查。</p></div>
+<div class="card span6"><h3>II–V–I 和弦音即兴</h3><span class="tag">Fusion</span><p>在 Dm7 – G7 – Cmaj7 上练习。先只弹每个和弦的1、3、5、7级和弦音，再连接成旋律。</p><p class="small">提示：D Dorian 对应 Dm7；G Mixolydian 对应 G7；C Ionian 对应 Cmaj7。优先练习和弦音落点。</p></div>
+</div></section>
+<section id="progress" class="page hidden"><h2>成长档案</h2><p class="sub">数据仅保存在当前浏览器。清理浏览器数据或更换设备可能导致记录丢失。</p><div class="grid">
+<div class="card span4"><div class="muted">累计练习</div><div class="metric" id="totalHours">0.0h</div></div><div class="card span4"><div class="muted">累计完成任务</div><div class="metric" id="totalDone">0</div></div><div class="card span4"><div class="muted">训练记录天数</div><div class="metric" id="daysDone">0</div></div>
+<div class="card span12"><h3>每周训练记录</h3><div id="history"></div></div>
+<div class="card span12"><h3>每周自评（1–5分）</h3><div class="grid"><div class="span4">技术机能 <select class="select rating" data-key="tech"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">节奏稳定 <select class="select rating" data-key="rhythm"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">乐理和声 <select class="select rating" data-key="theory"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">听力扒谱 <select class="select rating" data-key="ear"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">风格表达 <select class="select rating" data-key="style"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">实战演奏 <select class="select rating" data-key="stage"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div><button class="btn primary" id="saveRatings" style="margin-top:14px">保存自评</button><span class="small" id="ratingMsg"></span></div>
+</div></section>
+<div class="footer">Guitar Practice OS · 第一版网页训练系统 · 课程内容可持续迭代</div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const storeKey='guitarPracticeOS_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(storeKey))||{done:{},seconds:{},ratings:{}}}catch(e){return{done:{},seconds:{},ratings:{}}}};
+let data=load(),elapsed=0,started=null,tick=null;
+const tasks=[
+['技术热身','半音爬格子 1-2-3-4：每弦四音，上下行；BPM 60，八分音符，3轮。','技术 · 15分钟'],
+['交替拨弦','六弦跨弦练习：BPM 60，十六分音符；每组4小节，干净完成3遍。','技术 · 20分钟'],
+['节奏与伴奏','C–G–Am–Fmaj7，4/4拍，BPM 70；八分音符扫弦，连续8轮。','节奏 · 20分钟'],
+['乐理和声','复习大调音阶级数、三和弦/七和弦构成；在C调指板上说出根音与3、5、7音。','乐理 · 15分钟'],
+['听力与扒谱','选一段熟悉的华语流行旋律：先唱，再找主音和旋律音；记录节奏与级数。','听力 · 25分钟'],
+['风格表达','A小调五声音阶做4小节问答句；加入推弦/揉弦或闷音，录音回听。','风格 · 15分钟'],
+['曲目实战','完整演奏一首正在准备的曲目，录制一遍，标记节奏、音色和失误点。','实战 · 10分钟']
+];
+const weeks=[
+['技术控制与基准','建立稳定动作、发音、动态和速度基准。',['半音爬格子与交替拨弦：BPM 60–80，八分/十六分音符。','左右手同步与跨弦：每组4小节，录音检查杂音。','建立速度表：记录干净完成的最高BPM，不以极限速度为目标。']],
+['音阶与指板认知','熟悉指板音名、音程和常用音阶。',['C大调与A自然小调：两组指型，唱出级数。','大调五声音阶与小调五声音阶：在两个把位连接。','随机说音名并在指板上定位；用根音、三音、五音结束乐句。']],
+['推弦、揉弦与动态','建立可控的音准、音色和表现力。',['半音推弦与全音推弦：对照目标音校准。','揉弦练习：慢速、均匀、音高中心稳定。','同一句旋律做弱奏、强奏、渐强和留白四种表达。']],
+['节奏与乐句构建','训练律动、切分、重音和句法。',['节拍器只打2、4拍，练习八分音符律动。','十六分切分与休止：先拍手，再单音演奏。','写出4小节问句与4小节答句，注意动机重复与变化。']],
+['和弦与旋律连接','把音阶知识连接到真实和弦进行。',['C–G–Am–F：每小节先弹根音，再弹三音、五音。','练习Cmaj7、Am7、Dm7、G7的琶音。','在旋律句尾落到当前和弦的三音或七音。']],
+['风格语言与阶段测评','形成华语流行、摇滚、Blues等基本表达。',['华语流行：分解和弦、八分扫弦与动态层次。','Pop Rock：强力和弦、Palm Muting与重音控制。','Blues：A小调五声音阶、推弦、问答句；录制阶段测评。']],
+['调式与和声色彩','理解调式音色及其适用和弦。',['D Dorian配Dm7：强调1、b3、5、6。','G Mixolydian配G7：练习b7与三音的解决。','C Ionian配Cmaj7：练习大七度色彩和旋律收束。']],
+['和弦音即兴','从音阶跑动转向和弦音导向。',['Dm7、G7、Cmaj7分别练1-3-5-7琶音。','用最近距离连接每个和弦的三音与七音。','限制每小节只弹3–5个音，确保和声变化清楚。']],
+['复杂节奏与句法','把节奏动机应用到即兴和伴奏。',['三连音与八分音符切换，节拍器BPM 60。','跨小节切分与休止：先口数再演奏。','同一动机做位移、倒影、节奏变化三种发展。']],
+['Fusion技术组合','把音阶、琶音、连奏和节奏组合起来。',['Legato与交替拨弦交替练习，控制音量一致。','练习三音/四音分组，跨弦连接琶音。','在Dm7–G7–Cmaj7上做8小节即兴，突出和弦音。']],
+['跨风格融合','建立个人语言并适配不同伴奏场景。',['同一和弦进行分别用流行、Blues、Fusion表达。','练习音色切换、动态控制和效果器基础场景。','选择一首曲目，制作主歌、过门、Solo和结尾编排。']],
+['完整演奏与职业测评','形成可录制、可排练、可上台的成果。',['准备三首不同风格曲目，按演出顺序连续演奏。','录制完整演奏视频，检查节拍、音准、音色和台风。','完成12周自评：列出三项进步和下一阶段三个弱项。']]
+];
+function save(){localStorage.setItem(storeKey,JSON.stringify(data));render()}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function weekStart(d=new Date()){let x=new Date(d);let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x}
+function inThisWeek(k){let d=new Date(k+'T00:00:00');return d>=weekStart()&&d<new Date(+weekStart()+7*86400000)}
+function showPage(id){$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='curriculum')renderWeeks()}
+$$('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function renderTasks(){let key=dateKey(),html=tasks.map((t,i)=>{let done=!!data.done[key+'_'+i];return '<div class="task '+(done?'done':'')+'"><input type="checkbox" data-task="'+i+'" '+(done?'checked':'')+'><div><div class="taskname">'+t[0]+'</div><div class="taskmeta">'+t[1]+'</div><div class="small">'+t[2]+'</div></div></div>'}).join('');$('#todayTasks').innerHTML=html;$('#homeTasks').innerHTML=tasks.slice(0,4).map((t,i)=>'<div class="task '+(data.done[key+'_'+i]?'done':'')+'"><input type="checkbox" disabled '+(data.done[key+'_'+i]?'checked':'')+'><div><div class="taskname">'+t[0]+'</div><div class="taskmeta">'+t[2]+'</div></div></div>').join('');$$('[data-task]').forEach(c=>c.addEventListener('change',()=>{data.done[key+'_'+c.dataset.task]=c.checked;save()}));let n=tasks.filter((t,i)=>data.done[key+'_'+i]).length;$('#todayCount').textContent=n+'/'+tasks.length+' 完成'}
+function render(){let entries=Object.entries(data.seconds||{}),total=entries.reduce((a,[k,v])=>a+v,0),week=entries.filter(([k])=>inThisWeek(k)).reduce((a,[k,v])=>a+v,0),done=Object.values(data.done).filter(Boolean).length,weekDone=Object.entries(data.done).filter(([k,v])=>v&&inThisWeek(k.slice(0,10))).length;$('#weekHours').textContent=(week/3600).toFixed(1)+'h';$('#weekBar').style.width=Math.min(100,week/3600/15*100)+'%';$('#weekTasks').textContent=weekDone+'/'+tasks.length*7;$('#totalHours').textContent=(total/3600).toFixed(1)+'h';$('#totalDone').textContent=done;$('#courseProgress').textContent=Math.min(100,Math.round(done/(tasks.length*84)*100))+'%';let days=new Set(entries.filter(([k,v])=>v>0).map(([k])=>k));Object.keys(data.done).forEach(k=>{if(data.done[k])days.add(k.slice(0,10))});$('#daysDone').textContent=days.size;let streak=0,d=new Date();while(true){let k=dateKey(d),has=(data.seconds[k]||0)>0||Object.entries(data.done).some(([x,v])=>x.startsWith(k)&&v);if(!has){if(streak===0){d.setDate(d.getDate()-1);continue}break}streak++;d.setDate(d.getDate()-1);if(streak>366)break}$('#streak').textContent=streak+' 天';$('#allocation').innerHTML=[['技术机能',20],['节奏',15],['乐理和声',15],['听力扒谱',20],['风格表达',20],['实战演奏',10]].map(([n,v])=>'<div class="row between"><span>'+n+'</span><b>'+v+'%</b></div><div class="bar"><i style="width:'+v+'%"></i></div>').join('');renderTasks();let hist=Object.keys(data.seconds).sort().reverse().slice(0,14);$('#history').innerHTML=hist.length?hist.map(k=>'<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+k+'</span><b>'+(data.seconds[k]/3600).toFixed(2)+' 小时</b></div>').join(''):'<p class="muted">还没有练习记录。开始计时并保存后，这里会显示训练历史。</p>';$$('.rating').forEach(s=>s.value=data.ratings[s.dataset.key]||3)}
+function renderWeeks(){let selected=Number(localStorage.getItem('gpo_week')||0);$('#weekList').innerHTML=weeks.map((w,i)=>'<button class="week '+(i===selected?'active':'')+'" data-week="'+i+'"><b>第'+(i+1)+'周</b><small>'+w[0]+'</small></button>').join('');$$('[data-week]').forEach(b=>b.onclick=()=>{localStorage.setItem('gpo_week',b.dataset.week);renderWeeks()});let w=weeks[selected];$('#weekDetail').innerHTML='<div class="card"><h3>第'+(selected+1)+'周：'+w[0]+'</h3><p class="muted">'+w[1]+'</p>'+w[2].map((x,i)=>'<div class="lesson"><b>训练重点 '+(i+1)+'</b><p>'+x+'</p></div>').join('')+'<div class="notice">建议每周约15小时：技术3小时、节奏2小时、乐理和声2小时、听力扒谱3小时、风格即兴3小时、曲目实战2小时。每周末录音复盘并调整下周重点。</div></div>'}
+$('#timerStart').onclick=()=>{if(!started){started=Date.now();tick=setInterval(updateClock,250)}};
+$('#timerPause').onclick=()=>{if(started){elapsed+=Math.floor((Date.now()-started)/1000);started=null;clearInterval(tick);updateClock()}};
+$('#timerReset').onclick=()=>{started=null;elapsed=0;clearInterval(tick);updateClock();$('#timerMsg').textContent='计时已重置'};
+function updateClock(){let s=elapsed+(started?Math.floor((Date.now()-started)/1000):0);let h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),x=String(s%60).padStart(2,'0');$('#clock').textContent=h+':'+m+':'+x}
+$('#saveTime').onclick=()=>{let s=elapsed+(started?Math.floor((Date.now()-started)/1000):0);if(s<60){$('#timerMsg').textContent='练习至少满1分钟再记录。';return}if(started){clearInterval(tick);started=null}let k=dateKey();data.seconds[k]=(data.seconds[k]||0)+s;elapsed=0;updateClock();$('#timerMsg').textContent='已记录 '+Math.floor(s/60)+' 分钟';save()};
+$('#saveRatings').onclick=()=>{$$('.rating').forEach(s=>data.ratings[s.dataset.key]=Number(s.value));save();$('#ratingMsg').textContent=' 已保存'};
+render();renderWeeks();updateClock();
+</script></body></html>
