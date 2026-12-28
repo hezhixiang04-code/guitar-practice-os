@@ -15,7 +15,7 @@ h2{font-size:23px;margin:0 0 6px}h3{font-size:16px;margin:0 0 12px}.sub{color:va
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">♫</div><div><h1>Guitar Practice OS</h1><p>职业吉他手成长 · 练习督导系统</p></div></div><div class="pill">个人训练工作台 · 数据保存在当前浏览器</div></header>
 <nav class="nav" id="nav">
-<button class="active" data-page="home">总览</button><button data-page="today">今日训练</button><button data-page="curriculum">12周课程</button><button data-page="library">训练方法库</button><button data-page="progress">成长档案</button>
+<button class="active" data-page="home">总览</button><button data-page="today">今日训练</button><button data-page="curriculum">12周课程</button><button data-page="library">训练方法库</button><button data-page="progress">成长档案</button><button data-page="studio">曲库与音频</button>
 </nav>
 <section id="home" class="page">
 <h2>训练总览</h2><p class="sub">以每周约15小时为目标，兼顾技术、节奏、和声、听力、风格与实战。</p>
@@ -67,12 +67,45 @@ E|--------------------|</pre><p class="small">验收：旋律有起承停顿；�
 <div class="card span12"><h3>每周训练记录</h3><div id="history"></div></div>
 <div class="card span12"><h3>每周自评（1–5分）</h3><div class="grid"><div class="span4">技术机能 <select class="select rating" data-key="tech"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">节奏稳定 <select class="select rating" data-key="rhythm"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">乐理和声 <select class="select rating" data-key="theory"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">听力扒谱 <select class="select rating" data-key="ear"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">风格表达 <select class="select rating" data-key="style"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="span4">实战演奏 <select class="select rating" data-key="stage"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div><button class="btn primary" id="saveRatings" style="margin-top:14px">保存自评</button><span class="small" id="ratingMsg"></span></div>
 </div></section>
+
+<section id="studio" class="page hidden">
+<h2>曲库与音频工作台</h2>
+<p class="sub">管理演出曲目，并导入独立电吉他录音进行回听和波形检查。</p>
+<div class="grid">
+<div class="card span5">
+<h3>添加曲目</h3>
+<div class="small">歌曲名称</div><input id="songTitle" class="select" style="width:100%;margin:5px 0 10px" placeholder="例如：成都">
+<div class="small">歌手 / 乐队</div><input id="songArtist" class="select" style="width:100%;margin:5px 0 10px" placeholder="例如：赵雷">
+<div class="row">
+<div style="flex:1;min-width:90px"><div class="small">调性</div><input id="songKey" class="select" style="width:100%;margin:5px 0 10px" placeholder="C / Am"></div>
+<div style="flex:1;min-width:90px"><div class="small">BPM</div><input id="songBpm" class="select" style="width:100%;margin:5px 0 10px" type="number" min="30" max="300" placeholder="例如 90"></div>
+</div>
+<div class="small">练习状态</div><select id="songStatus" class="select" style="width:100%;margin:5px 0 10px"><option>待练习</option><option>正在练习</option><option>基本掌握</option><option>演出就绪</option></select>
+<div class="small">备注</div><input id="songNote" class="select" style="width:100%;margin:5px 0 12px" placeholder="段落、Solo、难点等">
+<button class="btn primary" id="addSong">添加到曲库</button><span class="small" id="songMsg" style="margin-left:8px"></span>
+</div>
+<div class="card span7">
+<div class="row between"><h3>我的曲库</h3><span class="small" id="songCount">0 首</span></div>
+<div id="songList"><p class="muted">还没有曲目，先添加一首歌。</p></div>
+</div>
+<div class="card span12">
+<h3>导入电吉他录音</h3>
+<p class="small">建议先导入干净的 DI 录音或单独电吉他音轨（WAV / MP3 / M4A 等浏览器支持的音频格式）。</p>
+<input id="audioFile" type="file" accept="audio/*" class="select" style="max-width:100%">
+<div id="audioInfo" class="small" style="margin:12px 0">尚未选择音频文件。</div>
+<audio id="audioPlayer" controls style="width:100%;display:none"></audio>
+<canvas id="waveCanvas" height="120" style="width:100%;height:120px;margin-top:12px;background:#0d111a;border:1px solid var(--line);border-radius:10px;display:none"></canvas>
+<div class="notice" style="margin-top:14px">当前版本在你的浏览器本地读取音频，不会自动上传到服务器，也不会自动生成 TAB。关闭或刷新页面后，需要重新选择录音。下一步将接入后端分析服务。</div>
+</div>
+</div>
+</section>
+
 <div class="footer">Guitar Practice OS · 第一版网页训练系统 · 课程内容可持续迭代</div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const storeKey='guitarPracticeOS_v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(storeKey))||{done:{},seconds:{},ratings:{}}}catch(e){return{done:{},seconds:{},ratings:{}}}};
-let data=load(),elapsed=0,started=null,tick=null;
+let data=load(),elapsed=0,started=null,tick=null; data.songs=data.songs||[];
 const tasks=[
 ['技术热身','半音爬格子 1-2-3-4：每弦四音，上下行；BPM 60，八分音符，3轮。','技术 · 15分钟'],
 ['交替拨弦','六弦跨弦练习：BPM 60，十六分音符；每组4小节，干净完成3遍。','技术 · 20分钟'],
@@ -111,5 +144,45 @@ $('#timerReset').onclick=()=>{started=null;elapsed=0;clearInterval(tick);updateC
 function updateClock(){let s=elapsed+(started?Math.floor((Date.now()-started)/1000):0);let h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),x=String(s%60).padStart(2,'0');$('#clock').textContent=h+':'+m+':'+x}
 $('#saveTime').onclick=()=>{let s=elapsed+(started?Math.floor((Date.now()-started)/1000):0);if(s<60){$('#timerMsg').textContent='练习至少满1分钟再记录。';return}if(started){clearInterval(tick);started=null}let k=dateKey();data.seconds[k]=(data.seconds[k]||0)+s;elapsed=0;updateClock();$('#timerMsg').textContent='已记录 '+Math.floor(s/60)+' 分钟';save()};
 $('#saveRatings').onclick=()=>{$$('.rating').forEach(s=>data.ratings[s.dataset.key]=Number(s.value));save();$('#ratingMsg').textContent=' 已保存'};
-render();renderWeeks();updateClock();
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderSongs(){
+  const songs=data.songs||[];
+  $('#songCount').textContent=songs.length+' 首';
+  $('#songList').innerHTML=songs.length?songs.map((s,i)=>'<div class="lesson"><div class="row between"><b>'+esc(s.title)+'</b><button class="btn" data-delete-song="'+i+'">删除</button></div><div class="small">'+esc(s.artist||'未填写歌手')+' · '+esc(s.key||'调性未定')+' · '+(s.bpm?esc(s.bpm)+' BPM':'BPM未定')+'</div><div class="row between" style="margin-top:8px"><span class="tag">'+esc(s.status)+'</span><select class="select" data-song-status="'+i+'"><option '+(s.status==='待练习'?'selected':'')+'>待练习</option><option '+(s.status==='正在练习'?'selected':'')+'>正在练习</option><option '+(s.status==='基本掌握'?'selected':'')+'>基本掌握</option><option '+(s.status==='演出就绪'?'selected':'')+'>演出就绪</option></select></div>'+(s.note?'<p class="small">'+esc(s.note)+'</p>':'')+'</div>').join(''):'<p class="muted">还没有曲目，先添加一首歌。</p>';
+  $('[data-delete-song]').forEach(b=>b.onclick=()=>{data.songs.splice(Number(b.dataset.deleteSong),1);save();renderSongs()});
+  $('[data-song-status]').forEach(s=>s.onchange=()=>{data.songs[Number(s.dataset.songStatus)].status=s.value;save();renderSongs()});
+}
+$('#addSong').onclick=()=>{
+  const title=$('#songTitle').value.trim();
+  if(!title){$('#songMsg').textContent='请先填写歌曲名称';return}
+  data.songs=data.songs||[];
+  data.songs.push({title,artist:$('#songArtist').value.trim(),key:$('#songKey').value.trim(),bpm:$('#songBpm').value,status:$('#songStatus').value,note:$('#songNote').value.trim(),createdAt:new Date().toISOString()});
+  ['songTitle','songArtist','songKey','songBpm','songNote'].forEach(id=>$('#'+id).value='');
+  $('#songMsg').textContent='已添加';
+  save();renderSongs();
+};
+let currentAudioUrl=null;
+$('#audioFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(currentAudioUrl)URL.revokeObjectURL(currentAudioUrl);
+  currentAudioUrl=URL.createObjectURL(file);
+  const player=$('#audioPlayer');player.src=currentAudioUrl;player.style.display='block';
+  $('#audioInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · 正在读取波形…';
+  const canvas=$('#waveCanvas'),ctx=canvas.getContext('2d');canvas.style.display='block';
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)throw new Error('当前浏览器不支持 Web Audio API');
+    const ac=new AudioCtx(),buffer=await file.arrayBuffer(),decoded=await ac.decodeAudioData(buffer);
+    const channel=decoded.getChannelData(0),w=Math.max(300,canvas.clientWidth*2),h=240;
+    canvas.width=w;canvas.height=h;
+    ctx.clearRect(0,0,w,h);ctx.strokeStyle='#9b8cff';ctx.lineWidth=1;
+    const step=Math.max(1,Math.floor(channel.length/w));
+    for(let x=0;x<w;x++){let min=1,max=-1;for(let j=0;j<step;j++){const v=channel[x*step+j]||0;if(v<min)min=v;if(v>max)max=v}ctx.beginPath();ctx.moveTo(x,(1+min)*h/2);ctx.lineTo(x,(1+max)*h/2);ctx.stroke()}
+    $('#audioInfo').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · '+Math.floor(decoded.duration/60)+':'+String(Math.floor(decoded.duration%60)).padStart(2,'0')+' · '+decoded.sampleRate+' Hz';
+    await ac.close();
+  }catch(err){$('#audioInfo').textContent=file.name+' · 音频可播放，但无法生成波形：'+err.message;canvas.style.display='none'}
+});
+
+render();renderWeeks();renderSongs();updateClock();
 </script></body></html>
