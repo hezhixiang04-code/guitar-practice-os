@@ -95,7 +95,16 @@ E|--------------------|</pre><p class="small">验收：旋律有起承停顿；�
 <div id="audioInfo" class="small" style="margin:12px 0">尚未选择音频文件。</div>
 <audio id="audioPlayer" controls style="width:100%;display:none"></audio>
 <canvas id="waveCanvas" height="120" style="width:100%;height:120px;margin-top:12px;background:#0d111a;border:1px solid var(--line);border-radius:10px;display:none"></canvas>
-<div class="notice" style="margin-top:14px">当前版本在你的浏览器本地读取音频，不会自动上传到服务器，也不会自动生成 TAB。关闭或刷新页面后，需要重新选择录音。下一步将接入后端分析服务。</div>
+<div class="row" style="margin-top:14px"><button class="btn primary" id="analyzeAudio" disabled>分析录音并生成 TAB</button><span class="small" id="analysisStatus">选择音频后即可开始分析（建议先用单音录音测试）。</span></div>
+<div id="analysisResult" class="hidden" style="margin-top:18px">
+<div class="grid">
+<div class="card span4"><div class="small">识别音符数</div><div class="metric" id="noteCount">0</div></div>
+<div class="card span4"><div class="small">分析音频时长</div><div class="metric" id="analyzedDuration">0s</div></div>
+<div class="card span4"><div class="small">识别方法</div><div style="font-weight:700;margin-top:8px">YIN 单音基频估计</div></div>
+<div class="card span12"><h3>识别结果</h3><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:var(--muted);text-align:left"><th style="padding:8px">开始时间</th><th>音名</th><th>频率</th><th>时长</th><th>建议弦/品</th><th>置信度</th></tr></thead><tbody id="noteRows"></tbody></table></div></div>
+<div class="card span12"><div class="row between"><h3>自动生成六线谱 TAB（初稿）</h3><button class="btn" id="copyTab">复制 TAB</button></div><pre id="generatedTab">等待分析…</pre><p class="small">TAB 是按标准 E-A-D-G-B-E 调弦、优先选择较低品位生成的单音初稿。请对照原录音校正弦位、时值和节奏。</p></div>
+</div></div>
+<div class="notice" style="margin-top:14px">音频在当前浏览器本地分析，不会上传服务器。此版本采用单音基频识别，不能可靠拆分和弦或重叠音；失真、混响、背景伴奏和低音量也会降低准确率。分析时长暂限制为90秒。</div>
 </div>
 </div>
 </section>
@@ -146,6 +155,90 @@ $('#saveTime').onclick=()=>{let s=elapsed+(started?Math.floor((Date.now()-starte
 $('#saveRatings').onclick=()=>{$$('.rating').forEach(s=>data.ratings[s.dataset.key]=Number(s.value));save();$('#ratingMsg').textContent=' 已保存'};
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const GUITAR_STRINGS=[{name:'E',midi:40},{name:'A',midi:45},{name:'D',midi:50},{name:'G',midi:55},{name:'B',midi:59},{name:'e',midi:64}];
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let lastTab='';
+function midiName(m){return NOTE_NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+function guitarPosition(midi){
+ let best=null;
+ for(let s=0;s<GUITAR_STRINGS.length;s++){
+  const fret=midi-GUITAR_STRINGS[s].midi;
+  if(fret>=0&&fret<=24&&(!best||fret<best.fret))best={string:s,fret,label:GUITAR_STRINGS[s].name+'弦 / '+fret+'品'};
+ }
+ return best;
+}
+function yinPitch(frame,sampleRate){
+ const n=frame.length,minTau=Math.max(2,Math.floor(sampleRate/1100)),maxTau=Math.min(Math.floor(sampleRate/65),Math.floor(n/2));
+ const diff=new Float32Array(maxTau+1);let running=0;
+ for(let tau=1;tau<=maxTau;tau++){
+  let sum=0;for(let i=0;i<n-maxTau;i++){const d=frame[i]-frame[i+tau];sum+=d*d}
+  diff[tau]=sum;running+=sum;
+ }
+ let cumulative=0,chosen=-1;
+ for(let tau=1;tau<=maxTau;tau++){
+  cumulative+=diff[tau];
+  const cmnd=diff[tau]*tau/(cumulative||1);
+  if(tau>=minTau&&cmnd<0.15){while(tau+1<=maxTau&&diff[tau+1]<diff[tau])tau++;chosen=tau;break}
+ }
+ if(chosen<0)return null;
+ const a=diff[chosen-1]||diff[chosen],b=diff[chosen],c=diff[chosen+1]||b;
+ const denom=2*(2*b-a-c),shift=denom? (a-c)/denom:0;
+ const hz=sampleRate/(chosen+shift);
+ if(!Number.isFinite(hz)||hz<65||hz>1100)return null;
+ const confidence=Math.max(0,Math.min(1,1-(b*chosen/(cumulative||1))));
+ return {hz,midi:Math.round(69+12*Math.log2(hz/440)),confidence};
+}
+function analyzeBuffer(buffer){
+ const source=buffer.getChannelData(0),targetRate=11025,ratio=buffer.sampleRate/targetRate;
+ const mono=new Float32Array(Math.floor(source.length/ratio));
+ for(let i=0;i<mono.length;i++)mono[i]=source[Math.floor(i*ratio)];
+ const frameSize=2048,hop=1102,raw=[];
+ for(let start=0;start+frameSize<mono.length;start+=hop){
+  const frame=mono.subarray(start,start+frameSize);
+  let rms=0;for(let i=0;i<frame.length;i++)rms+=frame[i]*frame[i];
+  rms=Math.sqrt(rms/frame.length);
+  if(rms<0.006){raw.push(null);continue}
+  const p=yinPitch(frame,targetRate);
+  raw.push(p&&p.confidence>0.55?{...p,time:start/targetRate}:null);
+ }
+ const frameSec=hop/targetRate,events=[];
+ let current=null;
+ raw.forEach((p,i)=>{
+  if(p&&current&&p.midi===current.midi){current.end=(i+1)*frameSec;current.confidenceSum+=p.confidence;current.frames++}
+  else{
+   if(current&&current.frames>=2)events.push(current);
+   current=p?{midi:p.midi,hz:p.hz,start:i*frameSec,end:(i+1)*frameSec,confidenceSum:p.confidence,frames:1}:null;
+  }
+ });
+ if(current&&current.frames>=2)events.push(current);
+ return events.map(e=>({...e,duration:e.end-e.start,confidence:e.confidenceSum/e.frames,name:midiName(e.midi),position:guitarPosition(e.midi)})).filter(e=>e.position&&e.duration>=0.08);
+}
+function makeTab(events){
+ const rows=GUITAR_STRINGS.map(s=>s.name+'|');
+ events.forEach(e=>{
+  const width=Math.max(3,Math.min(8,Math.round(e.duration*5)));
+  GUITAR_STRINGS.forEach((s,i)=>{const pos=e.position&&e.position.string===i?String(e.position.fret):'-';rows[i]+=pos.padEnd(width,'-')+'-'});
+ });
+ return rows.join('\n')+'\n\n音符顺序：'+events.map(e=>e.name).join('  ');
+}
+$('#analyzeAudio').onclick=async()=>{
+ const file=$('#audioFile').files&&$('#audioFile').files[0];if(!file)return;
+ const button=$('#analyzeAudio');button.disabled=true;$('#analysisStatus').textContent='正在解码和分析音频，请稍候…';
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('浏览器不支持 Web Audio API');
+  const ac=new Ctx(),buf=await file.arrayBuffer(),decoded=await ac.decodeAudioData(buf);
+  if(decoded.duration>90)throw new Error('当前版本单次分析最多90秒，请先裁剪录音再试。');
+  const events=analyzeBuffer(decoded);await ac.close();
+  $('#analysisResult').classList.remove('hidden');$('#noteCount').textContent=events.length;$('#analyzedDuration').textContent=decoded.duration.toFixed(1)+'s';
+  $('#noteRows').innerHTML=events.length?events.map(e=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px">'+e.start.toFixed(2)+'s</td><td><b>'+e.name+'</b></td><td>'+e.hz.toFixed(1)+' Hz</td><td>'+e.duration.toFixed(2)+'s</td><td>'+(e.position?e.position.label:'—')+'</td><td>'+Math.round(e.confidence*100)+'%</td></tr>').join(''):'<tr><td colspan="6" style="padding:12px;color:var(--muted)">没有检测到足够稳定的单音。请尝试干净的单音 DI 录音，减少噪声和混响。</td></tr>';
+  lastTab=makeTab(events);$('#generatedTab').textContent=events.length?lastTab:'暂无可生成的音符';
+  $('#analysisStatus').textContent='分析完成。识别结果属于初稿，请对照原录音校正。';
+ }catch(err){$('#analysisStatus').textContent='分析失败：'+err.message}
+ finally{button.disabled=false}
+};
+$('#copyTab').onclick=async()=>{if(!lastTab)return;try{await navigator.clipboard.writeText(lastTab);$('#analysisStatus').textContent='TAB 已复制。'}catch(e){$('#analysisStatus').textContent='复制失败，请手动选择 TAB 文本复制。'}};
+
 function renderSongs(){
   const songs=data.songs||[];
   $('#songCount').textContent=songs.length+' 首';
@@ -164,7 +257,7 @@ $('#addSong').onclick=()=>{
 };
 let currentAudioUrl=null;
 $('#audioFile').addEventListener('change',async e=>{
-  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const file=e.target.files&&e.target.files[0];if(!file)return;$('#analyzeAudio').disabled=false;$('#analysisResult').classList.add('hidden');$('#analysisStatus').textContent='音频已就绪，可以开始分析。';
   if(currentAudioUrl)URL.revokeObjectURL(currentAudioUrl);
   currentAudioUrl=URL.createObjectURL(file);
   const player=$('#audioPlayer');player.src=currentAudioUrl;player.style.display='block';
